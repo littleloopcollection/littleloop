@@ -219,7 +219,7 @@ dialog::backdrop{background:rgba(30,10,20,.55);backdrop-filter:blur(3px)}
 <dialog id="dlg" aria-labelledby="dName">
  <button class="x" type="button" aria-label="Close" data-close>×</button>
  <div class="dlg">
-  <img id="dImg" alt="">
+  <img id="dImg" alt="" referrerpolicy="no-referrer">
   <div class="body">
    <h3 id="dName"></h3>
    <div class="price" id="dPrice"></div>
@@ -239,7 +239,7 @@ const CONFIG = {
   email: "littleloopcollection@gmail.com",
   // Paste the "Publish to web" CSV link of your Google Sheet here.
   // Leave empty to show the starter collection built into this page.
-  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR6MpzGw5JQ7jFZnVqwAn0h3TDsCvjEF0PyfOavM3l17hwOnXVZvJC5tZ_mL1vpvj9yZtddcDVxyVHX/pub?gid=629401472&single=true&output=csv"
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR6MpzGw5JQ7jFZnVqwAn0h3TDsCvjEF0PyfOavM3l17hwOnXVZvJC5tZ_mL1vpvj9yZtddcDVxyVHX/pub?output=csv"
 };
 /* ========================================================== */
 
@@ -263,11 +263,11 @@ function parseCSV(t){
 function photo(u){
   u=(u||"").trim();
   const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);
-  if(m&&/google\.com/.test(u))return "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000";
+  if(m&&/google\.com/.test(u))return "https://lh3.googleusercontent.com/d/"+m[1]+"=w1000";
   if(/^https:\/\//.test(u)||/^data:image\//.test(u)||/^[\w\/.-]+\.(jpe?g|png|webp|gif)$/i.test(u))return u;
   return "";
 }
-function driveAlt(u){const m=(u||"").match(/\/d\/([\w-]{20,})/)||(u||"").match(/[?&]id=([\w-]{20,})/);return m&&/google\.com/.test(u)?"https://lh3.googleusercontent.com/d/"+m[1]+"=w1000":""}
+function driveAlt(u){const m=(u||"").match(/\/d\/([\w-]{20,})/)||(u||"").match(/[?&]id=([\w-]{20,})/);return m&&/google\.com/.test(u)?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000":""}
 function money(p){const n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?esc(p):"$"+n.toFixed(2)}
 function normalise(r){
   const status=(r.status||"").toLowerCase();
@@ -289,7 +289,7 @@ function render(){
   $("#grid").innerHTML=list.length?list.map(i=>{const k=items.indexOf(i);return `
    <article class="card${i.sold?" sold":""}">
     <button class="ph" type="button" data-open="${k}" aria-label="View ${esc(i.name)}">
-     ${i.img?`<img src="${esc(i.img)}" data-fb="${esc(i.fb)}" alt="${esc(i.name)} earrings" loading="lazy">`:`<span class="soon">Photo coming soon</span>`}
+     ${i.img?`<img src="${esc(i.img)}" data-fb="${esc(i.fb)}" referrerpolicy="no-referrer" alt="${esc(i.name)} earrings" loading="lazy">`:`<span class="soon">Photo coming soon</span>`}
      ${i.sold?`<span class="badge out">Sold out</span>`:i.fresh?`<span class="badge">New</span>`:""}
     </button>
     <h3>${esc(i.name)}</h3>
@@ -302,7 +302,7 @@ function render(){
 const dlg=$("#dlg");
 function open(k){
   const i=items[k];if(!i)return;
-  $("#dImg").src=i.img||"";$("#dImg").alt=i.name+" earrings";
+  $("#dImg").dataset.fb=i.fb||"";$("#dImg").src=i.img||"";$("#dImg").alt=i.name+" earrings";
   $("#dName").textContent=i.name;$("#dPrice").textContent=i.price?money(i.price).replace(/&\w+;/g,""):"";
   $("#dDesc").textContent=i.desc;
   $("#dOrder").textContent=`Order: ${i.name}`;
